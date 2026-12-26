@@ -1,17 +1,48 @@
-{% load static %} Skip to content {% if user.is_authenticated %}
-✿ NourishMate Your gentle companion
-{% with p=request.path %} ◫ My day ✧ Companion ◷ Reminders ▦ Appointments ▤ Private journal ❀ Bloom & Grow ◇ Robot ⚙ Settings {% endwith %} 
-One day at a time.
-You don't have to do it alone.
-{% csrf_token %}Sign out · {{ user.username }}
-{% endif %}
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="{{ care_profile.theme|default:'light' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NourishMate — a calm, gentle companion for eating disorder recovery.">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18201d" media="(prefers-color-scheme: dark)">
+  <title>NourishMate · A little support every day</title>
+  <link rel="icon" href="{% static 'flower.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="{% static 'img/marble.png' %}">
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+  <script src="{% static 'app.js' %}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 {% if user.is_authenticated %}
-A little space for you✦ Small steps count
-{% endif %} {% for message in messages %}
-{{ message }}
-{% endfor %} {% block content %}{% endblock %}
-NourishMate supports recovery. It does not diagnose or replace professional care.
-If you are in immediate danger, contact local emergency services.
-{% if care_profile.notifications %}
-
-{% endif %} 
+<aside class="sidebar">
+  <a class="brand" href="{% url 'dashboard' %}"><span class="brand-icon" aria-hidden="true">✿</span> NourishMate</a>
+  <span class="eyebrow">Your gentle companion</span>
+  <nav aria-label="Main navigation">
+    {% with p=request.path %}
+    <a href="/" {% if p == '/' %}class="active" aria-current="page"{% endif %}><span aria-hidden="true">◫</span> <span>My day</span></a>
+    <a href="{% url 'chat' %}" {% if p == '/chat/' %}class="active" aria-current="page"{% endif %}><span aria-hidden="true">✧</span> <span>Companion</span></a>
+    <a href="{% url 'listing' 'reminders' %}"><span aria-hidden="true">◷</span> <span>Reminders</span></a>
+    <a href="{% url 'listing' 'appointments' %}"><span aria-hidden="true">▦</span> <span>Appointments</span></a>
+    <a href="{% url 'listing' 'journal' %}"><span aria-hidden="true">▤</span> <span>Private journal</span></a>
+    <a href="{% url 'garden' %}"><span aria-hidden="true">❀</span> <span>Bloom &amp; Grow</span></a>
+    <a href="{% url 'robot' %}"><span aria-hidden="true">◇</span> <span>Robot</span></a>
+    <a href="{% url 'settings' %}"><span aria-hidden="true">⚙</span> <span>Settings</span></a>
+    {% endwith %}
+  </nav>
+  <div class="sidebar-note">One day at a time.<br>You don't have to do it alone.</div>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet" type="submit">Sign out · {{ user.username }}</button></form>
+</aside>
+{% endif %}
+<main id="content" class="{% if not user.is_authenticated %}auth{% endif %}">
+  {% if user.is_authenticated %}<header class="topbar"><span>A little space for you</span><span class="pill">✦ Small steps count</span></header>{% endif %}
+  {% for message in messages %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+  <footer>NourishMate supports recovery. It does not diagnose or replace professional care.<br>If you are in immediate danger, contact local emergency services.</footer>
+</main>
+{% if care_profile.notifications %}<section id="notifications" class="notifications" aria-label="Notification centre" aria-live="polite"></section>{% endif %}
+</body>
+</html>
