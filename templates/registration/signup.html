@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<section class="card auth-card"><a class="brand" href="/">✿ NourishMate</a><h1>A gentle beginning.</h1><p>Your private space for recovery support.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button class="button">Create account</button></form><p>Already here? <a href="{% url 'login' %}">Sign in</a></p></section>{% endblock %}
